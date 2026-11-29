@@ -2,12 +2,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public class GeorgianPhoneRule {
+public class GeorgianPhoneRule implements IInputRule{
     private static final String COUNTRY_CODE = "+995";
     private static final char MOBILE_PREFIX = '5';
     private static final int LOCAL_LENGTH = 9;
 
-    public List<TestCase> generateCases() {
+    public List<TestCase> generateTestCases() {
         List<TestCase> testCases = new ArrayList<>();
         String baseLocal = "566778899";
 
@@ -21,6 +21,7 @@ public class GeorgianPhoneRule {
         } while (randomNonFivePrefix == MOBILE_PREFIX);
 
         String wrongPrefixLocal = randomNonFivePrefix + baseLocal.substring(1);
+
         // VALID
         testCases.add(new TestCase(
                 "VALID",
@@ -66,5 +67,57 @@ public class GeorgianPhoneRule {
         testCases.add(new TestCase("INVALID", "+995566778dac0", "Letters in value"));
 
         return testCases;
+    }
+
+    private void addCase(List<TestCase> testCases, String category, String value, String description) {
+        String enrichedNote = description + " [matchesRule=" + matchesRule(value) + "]";
+        testCases.add(new TestCase(category, value, enrichedNote));
+    }
+
+    private boolean matchesRule(String input) {
+        if (input == null) {
+            return false;
+        }
+
+        String normalized = input.trim().replace(" ", "").replace("-", "");
+        if (normalized.isEmpty()) {
+            return false;
+        }
+
+        String localPart;
+        if (normalized.startsWith("+")) {
+            if (!normalized.startsWith(COUNTRY_CODE)) {
+                return false;
+            }
+            localPart = normalized.substring(COUNTRY_CODE.length());
+        } else {
+            localPart = normalized;
+        }
+
+        if (localPart.length() != LOCAL_LENGTH) {
+            return false;
+        }
+        if (localPart.charAt(0) != MOBILE_PREFIX) {
+            return false;
+        }
+
+        return isAllDigits(localPart);
+    }
+
+    private boolean isAllDigits(String value) {
+        if (value == null || value.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < value.length(); i++) {
+            if (!Character.isDigit(value.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public  String getRuleName() {
+        return "Georgian Mobile Phone";
     }
 }
