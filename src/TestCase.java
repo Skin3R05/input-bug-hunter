@@ -4,7 +4,7 @@ public class TestCase {
     private final String note;
 
     public TestCase(String category, String value, String note) {
-        this.category = category;
+        this.category = category; //VALID, BOUNDARY or INVALID
         this.value = value;
         this.note = note;
     }
